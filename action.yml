@@ -1,0 +1,58 @@
+name: "Apollo Proposal PR Bot"
+description: "Create or update an Apollo GraphOS schema proposal for the current pull request."
+author: "Apollo Solutions"
+branding:
+  icon: "git-pull-request"
+  color: "purple"
+
+inputs:
+  graph-ref:
+    description: "GraphOS graph ref (e.g. my-graph@main) to propose against."
+    required: true
+  subgraph-name:
+    description: "Name of the subgraph the schema file belongs to."
+    required: true
+  schema-file:
+    description: "Path to the subgraph SDL file in the PR branch."
+    required: true
+  proposal-name:
+    description: "Optional display name override. Defaults to a deterministic name derived from the PR number."
+    required: false
+  summary:
+    description: "Optional proposal summary. Defaults to the PR body."
+    required: false
+  api-endpoint:
+    description: "Apollo Platform API endpoint."
+    required: false
+    default: "https://graphql.api.apollographql.com/api/graphql"
+  comment-marker:
+    description: "Hidden HTML comment marker used to find and update the existing PR comment."
+    required: false
+    default: "<!-- apollosolutions/proposal-pr-bot -->"
+
+outputs:
+  proposal-id:
+    description: "The GraphOS proposal id (variant key)."
+    value: ${{ steps.run.outputs.proposal-id }}
+  proposal-url:
+    description: "URL to the proposal in Apollo Studio."
+    value: ${{ steps.run.outputs.proposal-url }}
+  status:
+    description: "Status of the proposal action: created or updated."
+    value: ${{ steps.run.outputs.status }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run proposal-pr-bot
+      id: run
+      shell: bash
+      env:
+        INPUT_GRAPH-REF: ${{ inputs.graph-ref }}
+        INPUT_SUBGRAPH-NAME: ${{ inputs.subgraph-name }}
+        INPUT_SCHEMA-FILE: ${{ inputs.schema-file }}
+        INPUT_PROPOSAL-NAME: ${{ inputs.proposal-name }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+        INPUT_API-ENDPOINT: ${{ inputs.api-endpoint }}
+        INPUT_COMMENT-MARKER: ${{ inputs.comment-marker }}
+      run: node ${{ github.action_path }}/src/index.mjs

@@ -1,0 +1,29 @@
+# Drop into .github/workflows/proposal.yml in a single-subgraph repo.
+name: Schema Proposal
+
+on:
+  pull_request:
+    paths:
+      - "schema/**.graphql"
+      - "schema/**.graphqls"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  proposal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: apollosolutions/proposal-pr-bot@v1
+        with:
+          graph-ref: my-graph@main
+          subgraph-name: products
+          schema-file: schema/products.graphql
+        env:
+          APOLLO_KEY: ${{ secrets.APOLLO_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
