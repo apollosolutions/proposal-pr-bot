@@ -56,7 +56,7 @@ jobs:
 | `graph-ref`      | yes      | GraphOS graph ref to propose against (e.g. `my-graph@main`).         |
 | `subgraph-name`  | yes      | Name of the subgraph the schema file represents.                     |
 | `schema-file`    | yes      | Path to the subgraph SDL file in the PR branch.                      |
-| `proposal-name`  | no       | Display name override. Defaults to `pr-<number>: <pr title>`.        |
+| `proposal-name`  | no       | Display name override. Defaults to `pr-<number>` so re-pushes update the same proposal. |
 | `summary`        | no       | Proposal summary. Defaults to the PR body (truncated to 2000 chars). |
 | `api-endpoint`   | no       | Apollo Platform API endpoint. Defaults to studio.                    |
 | `comment-marker` | no       | Hidden marker used to dedupe the PR comment. Defaults to a constant. |

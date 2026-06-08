@@ -114,6 +114,7 @@ const CREATE_PROPOSAL = /* GraphQL */ `
   mutation CreateProposal($graphId: ID!, $input: CreateProposalInput!) {
     graph(id: $graphId) {
       createProposal(input: $input) {
+        __typename
         ... on GraphVariant {
           id
           name
@@ -142,6 +143,7 @@ const PUBLISH_REVISION = /* GraphQL */ `
   ) {
     proposal(id: $proposalId) {
       publishSubgraphs(input: $input) {
+        __typename
         ... on ProposalMutationResult {
           proposal {
             id
@@ -160,6 +162,16 @@ const PUBLISH_REVISION = /* GraphQL */ `
     }
   }
 `;
+
+const unwrapUnionOrThrow = (op, result) => {
+  if (!result) {
+    throw new Error(`Apollo API returned no payload for ${op} — check graph-ref and APOLLO_KEY scope.`);
+  }
+  if (result.message) {
+    throw new Error(`Apollo API ${op} failed (${result.__typename ?? "error"}): ${result.message}`);
+  }
+  return result;
+};
 
 const findExistingComment = async (owner, repo, prNumber, marker) => {
   const list = await githubFetch(
@@ -238,7 +250,11 @@ const main = async () => {
         revision: `${pr.head.sha.slice(0, 7)}`,
       },
     });
-    proposal = publishResult?.proposal?.publishSubgraphs?.proposal ?? existing;
+    const publishUnion = unwrapUnionOrThrow(
+      "publishSubgraphs",
+      publishResult?.proposal?.publishSubgraphs,
+    );
+    proposal = publishUnion.proposal ?? existing;
     status = "updated";
   } else {
     console.log(`No existing proposal; creating new one against ${variantName}.`);
@@ -253,7 +269,11 @@ const main = async () => {
         ],
       },
     });
-    proposal = createResult?.graph?.createProposal?.proposal;
+    const createUnion = unwrapUnionOrThrow(
+      "createProposal",
+      createResult?.graph?.createProposal,
+    );
+    proposal = createUnion.proposal;
     status = "created";
   }
 

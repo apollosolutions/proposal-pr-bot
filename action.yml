@@ -16,7 +16,7 @@ inputs:
     description: "Path to the subgraph SDL file in the PR branch."
     required: true
   proposal-name:
-    description: "Optional display name override. Defaults to a deterministic name derived from the PR number."
+    description: "Optional display name override. Defaults to pr-<number> (PR title is intentionally excluded so re-pushes match)."
     required: false
   summary:
     description: "Optional proposal summary. Defaults to the PR body."
