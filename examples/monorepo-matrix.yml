@@ -1,0 +1,38 @@
+# Drop into .github/workflows/proposal.yml in a monorepo with multiple subgraphs.
+name: Schema Proposal
+
+on:
+  pull_request:
+    paths:
+      - "subgraphs/**/schema.graphql"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  proposal:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - subgraph-name: products
+            schema-file: subgraphs/products/schema.graphql
+          - subgraph-name: reviews
+            schema-file: subgraphs/reviews/schema.graphql
+          - subgraph-name: inventory
+            schema-file: subgraphs/inventory/schema.graphql
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: apollosolutions/proposal-pr-bot@v1
+        with:
+          graph-ref: my-graph@main
+          subgraph-name: ${{ matrix.subgraph-name }}
+          schema-file: ${{ matrix.schema-file }}
+        env:
+          APOLLO_KEY: ${{ secrets.APOLLO_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
